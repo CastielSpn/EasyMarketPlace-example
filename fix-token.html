@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Исправление токена</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .token {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 10px 0;
+        }
+        .instructions {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Исправление токена</h1>
+        
+        <div class="instructions">
+            <h3>📋 Инструкция:</h3>
+            <ol>
+                <li>Нажмите кнопку "Обновить токен" ниже</li>
+                <li>Перейдите на <a href="http://localhost:3000/add-product" target="_blank">страницу добавления товара</a></li>
+                <li>Попробуйте создать товар</li>
+            </ol>
+        </div>
+
+        <div id="status"></div>
+
+        <button onclick="updateToken()">🔄 Обновить токен</button>
+        <button onclick="checkToken()">🔍 Проверить токен</button>
+        <button onclick="clearAll()">🗑️ Очистить все</button>
+        <button onclick="goToLogin()">🔐 Войти заново</button>
+
+        <div id="tokenInfo" style="display: none;">
+            <h3>Текущий токен:</h3>
+            <div class="token" id="currentToken"></div>
+        </div>
+    </div>
+
+    <script>
+        const NEW_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJjbWZ2dWNieTkwMDAwdmR6a3VhNmszdm0zIiwiZW1haWwiOiJhZG1pbkBtYXJrZXRwbGFjZS5jb20iLCJpYXQiOjE3NTg1OTA5ODMsImV4cCI6MTc1OTE5NTc4M30.-JHcq_zdjmiwFMElJCtL6NL0c4OIeM35P5wZhX4liWk";
+        
+        const USER_DATA = {
+            id: "cmfvucby90000vdzku6k3vm3",
+            name: "Администратор",
+            email: "admin@marketplace.com",
+            role: "ADMIN"
+        };
+
+        function updateToken() {
+            try {
+                localStorage.setItem('token', NEW_TOKEN);
+                localStorage.setItem('user', JSON.stringify(USER_DATA));
+                
+                document.getElementById('status').innerHTML = 
+                    '<div class="success">✅ Токен успешно обновлен! Теперь можете создавать товары.</div>';
+                
+                checkToken();
+            } catch (error) {
+                document.getElementById('status').innerHTML = 
+                    '<div class="error">❌ Ошибка при обновлении токена: ' + error.message + '</div>';
+            }
+        }
+
+        function checkToken() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (token) {
+                document.getElementById('tokenInfo').style.display = 'block';
+                document.getElementById('currentToken').textContent = token.substring(0, 50) + '...';
+                
+                if (user) {
+                    const userData = JSON.parse(user);
+                    document.getElementById('status').innerHTML = 
+                        '<div class="success">✅ Токен найден! Пользователь: ' + userData.name + ' (' + userData.role + ')</div>';
+                } else {
+                    document.getElementById('status').innerHTML = 
+                        '<div class="error">⚠️ Токен есть, но данные пользователя отсутствуют</div>';
+                }
+            } else {
+                document.getElementById('status').innerHTML = 
+                    '<div class="error">❌ Токен не найден. Нажмите "Обновить токен"</div>';
+                document.getElementById('tokenInfo').style.display = 'none';
+            }
+        }
+
+        function clearAll() {
+            localStorage.clear();
+            document.getElementById('status').innerHTML = 
+                '<div class="error">🗑️ Все данные очищены</div>';
+            document.getElementById('tokenInfo').style.display = 'none';
+        }
+
+        function goToLogin() {
+            window.open('http://localhost:3000/login', '_blank');
+        }
+
+        // Проверяем токен при загрузке страницы
+        window.onload = function() {
+            checkToken();
+        };
+    </script>
+</body>
+</html>
